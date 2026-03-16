@@ -36,7 +36,7 @@ Sketch SolveSpace::SK = {};
 void SolveSpace::Platform::FatalError(const std::string &message)
 {
     fprintf(stderr, "%s", message.c_str());
-    abort();
+    throw std::runtime_error("SolveSpace fatal: " + message);
 }
 
 void Group::GenerateEquations(IdList<Equation, hEquation> *)
@@ -52,6 +52,12 @@ static std::mutex s_sys_mutex;
 System::System(Document &doc, const UUID &grp, const UUID &constraint_exclude)
     : m_sys(std::make_unique<SolveSpace::System>()), m_doc(doc), m_solve_group(grp), m_lock(s_sys_mutex)
 {
+    // Clear SK upfront in case a previous System constructor threw
+    // (destructors don't run for partially-constructed objects)
+    SK.param.Clear();
+    SK.entity.Clear();
+    SK.constraint.Clear();
+
     auto &solve_group = doc.get_group(m_solve_group);
     for (auto &[uu, constraint] : m_doc.m_constraints) {
         if (constraint->m_group == m_solve_group)

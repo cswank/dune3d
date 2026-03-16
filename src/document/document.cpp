@@ -260,7 +260,22 @@ void Document::update_pending(const UUID &last_group_to_update_i, const std::vec
         m_first_group_solve = UUID();
         m_first_group_update_solid_model = UUID();
     }
-    CATCH_LOG(Logger::Level::CRITICAL, "error updating document", Logger::Domain::DOCUMENT)
+    catch (const std::exception &e)
+    {
+        // Clear pending flags to prevent cascading failures on next rebuild
+        m_first_group_generate = UUID();
+        m_first_group_solve = UUID();
+        m_first_group_update_solid_model = UUID();
+        Logger::get().log(Logger::Level::CRITICAL, "error updating document", Logger::Domain::DOCUMENT, e.what());
+    }
+    catch (...)
+    {
+        m_first_group_generate = UUID();
+        m_first_group_solve = UUID();
+        m_first_group_update_solid_model = UUID();
+        Logger::get().log(Logger::Level::CRITICAL, "error updating document", Logger::Domain::DOCUMENT,
+                          "unknown exception");
+    }
 }
 
 void Document::generate_group(Group &group)

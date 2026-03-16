@@ -1,11 +1,13 @@
 #pragma once
 #include <gtkmm.h>
 #include "editor/editor.hpp"
+#include <memory>
 
 namespace dune3d {
 
 class Dune3DApplication;
 class Canvas;
+class HttpApi;
 
 class WorkspaceViewPage : public Gtk::Widget {
 public:
@@ -194,7 +196,12 @@ public:
     void set_window_title_from_path(const std::filesystem::path &path);
     void set_window_title(const std::string &extra);
 
+    Core &get_core();
+    UUID new_document();
+    void canvas_update();
+
 private:
+    std::unique_ptr<HttpApi> m_http_api;
     Dune3DApplication &m_app;
     Editor m_editor;
 

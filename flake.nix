@@ -55,6 +55,16 @@
           default = dune3d;
         };
 
+        devShells.default = pkgs.mkShell.override { inherit stdenv; } {
+          inputsFrom = [ self.packages.${system}.dune3d ];
+          packages = [
+            pkgs.meson
+            pkgs.ninja
+            pkgs.cmake
+            pkgs.pkg-config
+          ];
+        };
+
         apps = rec {
           dune3d = flake-utils.lib.mkApp { drv = self.packages.${system}.dune3d; };
           default = dune3d;

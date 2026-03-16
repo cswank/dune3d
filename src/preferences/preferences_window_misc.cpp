@@ -127,6 +127,16 @@ MiscPreferencesEditor::MiscPreferencesEditor(Preferences &prefs) : m_preferences
         }
     }
     {
+        auto gr = Gtk::make_managed<PreferencesGroup>("HTTP API");
+        box->append(*gr);
+        {
+            auto r = Gtk::make_managed<PreferencesRowBool>(
+                    "Enable HTTP API", "Start an HTTP server on port 8080 for external automation",
+                    m_preferences, m_preferences.editor.enable_http_api);
+            gr->add_row(*r);
+        }
+    }
+    {
         auto gr = Gtk::make_managed<PreferencesGroup>("Appearance");
         box->append(*gr);
         {

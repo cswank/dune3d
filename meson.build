@@ -323,6 +323,8 @@ src_gui = files(
   'src/import_dxf/dxf_importer.cpp',
   'src/editor/changeable_commit_mode.cpp',
   'src/editor/buffer.cpp',
+  'src/http_api/http_api.cpp',
+  'src/http_api/openapi_spec.cpp',
 )
 
 src_python =  files(

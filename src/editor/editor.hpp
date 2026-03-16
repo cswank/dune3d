@@ -76,6 +76,19 @@ public:
     void open_file(const std::filesystem::path &path);
     bool has_file(const std::filesystem::path &path);
 
+    Core &get_core()
+    {
+        return m_core;
+    }
+
+    // Create a new blank document (replicates ActionID::NEW_DOCUMENT flow)
+    UUID new_document();
+
+    void canvas_update_from_outside()
+    {
+        canvas_update_keep_selection();
+    }
+
     ~Editor();
 
 private:

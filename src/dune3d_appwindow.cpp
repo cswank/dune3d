@@ -5,6 +5,7 @@
 #include "widgets/recent_item_box.hpp"
 #include "util/fs_util.hpp"
 #include "util/gtk_util.hpp"
+#include "http_api/http_api.hpp"
 #include <format>
 
 namespace dune3d {
@@ -225,6 +226,37 @@ Dune3DAppWindow::Dune3DAppWindow(BaseObjectType *cobject, const Glib::RefPtr<Gtk
     set_icon_name("dune3d");
 
     m_editor.init();
+
+    auto &prefs = m_app.get_preferences();
+    if (prefs.editor.enable_http_api) {
+        m_http_api = std::make_unique<HttpApi>(*this);
+        m_http_api->start(8080);
+    }
+    prefs.signal_changed().connect([this] {
+        bool want = m_app.get_preferences().editor.enable_http_api;
+        if (want && !m_http_api) {
+            m_http_api = std::make_unique<HttpApi>(*this);
+            m_http_api->start(8080);
+        }
+        else if (!want && m_http_api) {
+            m_http_api.reset();
+        }
+    });
+}
+
+Core &Dune3DAppWindow::get_core()
+{
+    return m_editor.get_core();
+}
+
+UUID Dune3DAppWindow::new_document()
+{
+    return m_editor.new_document();
+}
+
+void Dune3DAppWindow::canvas_update()
+{
+    m_editor.canvas_update_from_outside();
 }
 
 void Dune3DAppWindow::set_key_hint_label_text(const std::string &s)

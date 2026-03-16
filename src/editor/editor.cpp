@@ -54,6 +54,20 @@ Editor::Editor(Dune3DAppWindow &win, Preferences &prefs)
 
 Editor::~Editor() = default;
 
+UUID Editor::new_document()
+{
+    auto wsv = create_workspace_view();
+    auto uu = m_core.add_document();
+    auto &dv = m_workspace_views.at(wsv).m_documents[uu];
+    dv.m_document_is_visible = true;
+    dv.m_current_group = m_core.get_idocument_info(uu).get_current_group();
+    m_workspace_views.at(wsv).m_current_document = uu;
+    set_current_workspace_view(wsv);
+    update_title();
+    update_workspace_view_names();
+    return uu;
+}
+
 void Editor::init()
 {
     init_workspace_browser();
